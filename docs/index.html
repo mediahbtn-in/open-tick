@@ -23,7 +23,7 @@ header::-webkit-scrollbar{display:none}
 .sym{position:relative}
 .sym-btn{display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:5px;font-weight:700;color:#fff;white-space:nowrap}
 .sym-btn:hover{background:var(--panel2)}
-.menu{position:absolute;top:calc(100% + 4px);left:0;background:var(--panel2);border:1px solid var(--border);border-radius:7px;padding:4px;z-index:50;min-width:230px;box-shadow:0 12px 30px #000a;display:none}
+.menu{position:fixed;top:0;left:0;max-height:calc(100dvh - 60px);overflow-y:auto;background:var(--panel2);border:1px solid var(--border);border-radius:7px;padding:4px;z-index:50;min-width:230px;box-shadow:0 12px 30px #000a;display:none}
 .menu.open{display:block}
 .menu .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 8px;border-radius:5px;cursor:pointer;white-space:nowrap}
 .menu .row:hover{background:#ffffff0d}
@@ -1561,11 +1561,30 @@ function renderSymMenu() {
   $('symMenu').innerHTML = S.instruments.map((i) => { const q = S.quotes[i.id] || {};
     return `<div class="row" data-id="${i.id}"><b>${esc(i.symbol)}</b><span class="mono">${fp(q.last, decimals(i.tick))}</span><span class="mono ${sgn(q.change24h)}">${(q.change24h || 0).toFixed(2)}%</span></div>`; }).join('');
 }
-$('symBtn').onclick = (e) => { e.stopPropagation(); renderSymMenu(); $('symMenu').classList.toggle('open'); $('indMenu').classList.remove('open'); };
+// The header scrolls sideways on narrow screens, which clips anything inside it, so the
+// menus are fixed to the window and placed under their button when they open.
+const MENUS = [['symBtn', 'symMenu'], ['indBtn', 'indMenu']];
+function placeMenus() {
+  for (const [btn, menu] of MENUS) {
+    const m = $(menu);
+    if (!m.classList.contains('open')) continue;
+    const b = $(btn).getBoundingClientRect();
+    m.style.top = `${Math.round(b.bottom + 4)}px`;
+    m.style.left = `${Math.round(Math.max(4, Math.min(b.left, innerWidth - m.offsetWidth - 4)))}px`;
+  }
+}
+function openMenu(btn, menu, other) {
+  $(other).classList.remove('open');
+  if ($(menu).classList.toggle('open')) placeMenus();
+}
+const closeMenus = () => { for (const [, menu] of MENUS) $(menu).classList.remove('open'); };
+addEventListener('resize', placeMenus);
+document.querySelector('header').addEventListener('scroll', placeMenus);
+$('symBtn').onclick = (e) => { e.stopPropagation(); renderSymMenu(); openMenu('symBtn', 'symMenu', 'indMenu'); };
 $('symMenu').onclick = (e) => { const r = e.target.closest('.row'); if (r) selectSymbol(+r.dataset.id); };
-$('indBtn').onclick = (e) => { e.stopPropagation(); renderIndMenu(); $('indMenu').classList.toggle('open'); $('symMenu').classList.remove('open'); };
+$('indBtn').onclick = (e) => { e.stopPropagation(); renderIndMenu(); openMenu('indBtn', 'indMenu', 'symMenu'); };
 $('indMenu').onclick = (e) => e.stopPropagation();
-document.addEventListener('click', () => { $('symMenu').classList.remove('open'); $('indMenu').classList.remove('open'); });
+document.addEventListener('click', closeMenus);
 function renderIndMenu() {
   const num = (k, f, v, min, max, step = 1) => `<input type="number" data-k="${k}" data-f="${f}" value="${v}" min="${min}" max="${max}" step="${step}">`;
   $('indMenu').innerHTML = Object.entries(S.ind).map(([k, o]) => `<label><input type="checkbox" data-k="${k}" ${o.on ? 'checked' : ''}>${o.color ? `<span class="swatch" style="background:${o.color}"></span>` : ''}${esc(o.name)}
