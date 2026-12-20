@@ -131,7 +131,7 @@ curl "http://127.0.0.1:8080/api/backtest?symbol=eth&tf=1h&strategy=rsi&mode=both
 
 ## Static demo
 
-`node tools/build.mjs` writes `docs/index.html`: the whole terminal in one file, backtester included. Served from GitHub Pages (Settings → Pages → `docs/` folder), it runs entirely in the visitor's browser on Binance data, or on simulated data when Binance can't be reached.
+`node tools/build.mjs` writes `docs/index.html`: the whole terminal in one file, backtester included. Served from GitHub Pages (Settings → Pages → `docs/` folder) or Vercel (import the repo; `vercel.json` sets everything up), it runs entirely in the visitor's browser on Binance data, or on simulated data when Binance can't be reached.
 
 ## Project layout
 
