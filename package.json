@@ -1,0 +1,18 @@
+{
+  "name": "tickdesk",
+  "version": "0.1.0",
+  "description": "Self-hosted charting, paper-trading and backtesting terminal with a CLI. Zero dependencies.",
+  "type": "module",
+  "bin": { "tickdesk": "bin/tickdesk.mjs" },
+  "main": "src/server.mjs",
+  "files": ["bin", "src", "web", "LICENSE", "README.md"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node bin/tickdesk.mjs serve",
+    "test": "node --test test/*.test.mjs",
+    "build": "node tools/build.mjs"
+  },
+  "keywords": ["trading", "charting", "paper-trading", "backtesting", "crypto", "cli"],
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/mediahbtn-in/open-tick.git" }
+}
